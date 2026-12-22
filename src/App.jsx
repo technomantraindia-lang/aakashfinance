@@ -6173,6 +6173,7 @@ const customerNavItems = [
   ["dues",      "Dues",      "calendar"],
   ["marketplace","Marketplace","store"],
   ["chats", "Chats", "bell"],
+  ["profile", "Profile", "person"],
 ];
 
 function SubscriptionExpiredModal({ visible, subscription, plan, paymentDetails, vehicleCount, onUpgrade, upgradeLoading, onClose }) {
@@ -6227,7 +6228,7 @@ function CustomerPortal({ session, onLogout }) {
     [data, session.role]
   );
   const openPortalSection = (key) => {
-    if (subscriptionExpired && key !== "dashboard") {
+    if (subscriptionExpired && !["dashboard", "profile"].includes(key)) {
       setSection("dashboard");
       setUpgradeModalOpen(true);
       return;
@@ -6763,8 +6764,105 @@ function CustomerPortal({ session, onLogout }) {
         {sectionAllowed && section === "chats" && (
           <CustomerInterestChats interests={data.marketplaceInterests ?? []} initialListingId={openInterestListingId} onSend={sendMarketplaceInterestMessage} />
         )}
+         {sectionAllowed && section === "profile" && (
+           <CustomerAccountSettings session={session} client={myClient} onLogout={onLogout} />
+         )}
       </section>
     </main>
+  );
+}
+
+function CustomerAccountSettings({ session, client, onLogout }) {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const changePassword = async (event) => {
+    event.preventDefault();
+    setMessage("");
+    setError("");
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setError("Please fill current password, new password and confirmation.");
+      return;
+    }
+    if (newPassword.length < 4) {
+      setError("New password must be at least 4 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError("New password and confirmation do not match.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const response = await fetch(`${API_BASE}/api/change-password`, {
+        method: "POST",
+        headers: authHeaders(session.token, { "Content-Type": "application/json" }),
+        body: JSON.stringify({ id: session.id, currentPassword, newPassword })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Password could not be changed.");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setMessage("Password changed successfully.");
+    } catch (changeError) {
+      setError(changeError.message || "Password could not be changed.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const displayName = client?.name || session.name || "Customer";
+
+  return (
+    <section className="stack customer-account-page">
+      <div className="customer-account-hero">
+        <div className="customer-account-hero-avatar"><Icon name="person" /></div>
+        <div className="customer-account-hero-copy">
+          <span>Account settings</span>
+          <h2>My Profile</h2>
+          <p>Manage your personal details and keep your account secure.</p>
+        </div>
+        <div className="customer-account-secure-pill"><Icon name="lock" /><span>Secure account</span></div>
+      </div>
+      <div className="customer-account-grid">
+        <article className="settings-card customer-account-card">
+          <div className="compact-card-head">
+            <span className="settings-card-icon"><Icon name="person" /></span>
+            <div><h3>{displayName}</h3><p>{client?.email || session.email || "Customer account"}</p></div>
+          </div>
+          <dl className="customer-account-details">
+            <div><dt>Customer ID</dt><dd>{client?.id || session.clientId || "-"}</dd></div>
+            <div><dt>City</dt><dd>{client?.city || "-"}</dd></div>
+            <div><dt>Phone</dt><dd>{client?.phone || "-"}</dd></div>
+          </dl>
+        </article>
+        <article className="settings-card customer-password-card">
+          <div className="compact-card-head">
+            <span className="settings-card-icon"><Icon name="lock" /></span>
+            <div><h3>Change Password</h3><p>Use a strong password you do not use elsewhere.</p></div>
+          </div>
+          <form className="settings-form customer-password-form" onSubmit={changePassword}>
+            <div className="settings-form-grid">
+              <label><span>Current Password</span><span className="customer-password-input-wrap"><input name="currentPassword" type={showCurrentPassword ? "text" : "password"} value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} autoComplete="current-password" required /><button type="button" onClick={() => setShowCurrentPassword((value) => !value)} aria-label={showCurrentPassword ? "Hide current password" : "Show current password"}><Icon name="eye" /></button></span></label>
+              <label><span>New Password</span><span className="customer-password-input-wrap"><input name="newPassword" type={showNewPassword ? "text" : "password"} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} minLength={4} autoComplete="new-password" required /><button type="button" onClick={() => setShowNewPassword((value) => !value)} aria-label={showNewPassword ? "Hide new password" : "Show new password"}><Icon name="eye" /></button></span></label>
+              <label className="customer-password-confirm-field"><span>Confirm New Password</span><span className="customer-password-input-wrap"><input name="confirmPassword" type={showConfirmPassword ? "text" : "password"} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={4} autoComplete="new-password" required /><button type="button" onClick={() => setShowConfirmPassword((value) => !value)} aria-label={showConfirmPassword ? "Hide password confirmation" : "Show password confirmation"}><Icon name="eye" /></button></span></label>
+            </div>
+            {error && <p className="settings-form-error" role="alert">{error}</p>}
+            {message && <p className="settings-form-success" role="status">{message}</p>}
+            <button className="customer-password-submit" type="submit" disabled={saving}><Icon name="check" />{saving ? "Updating..." : "Update Password"}<span>→</span></button>
+          </form>
+        </article>
+      </div>
+      <button className="logout-button customer-account-logout" type="button" onClick={onLogout}><Icon name="logout" /><span>Sign out</span></button>
+    </section>
   );
 }
 function CustomerDashboard({ client, vehicles, linkedVehicles = vehicles, dues, totalLiability, importedAssets = [], setSection }) {
