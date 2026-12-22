@@ -17628,6 +17628,279 @@ textarea {
   width: 100%;
 }
 
+/* The first-login password gate has no sidebar, so it must use one full-width column. */
+.customer-password-gate-shell {
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.customer-password-backdrop,
+.customer-password-backdrop-shade {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.customer-password-backdrop {
+  filter: blur(.8px);
+  opacity: .92;
+  transform: scale(1.035);
+  z-index: 0;
+}
+
+.customer-password-backdrop-shade {
+  background:
+    radial-gradient(580px 440px at 50% 46%, rgba(8, 20, 38, .04), rgba(8, 20, 38, .52) 76%),
+    linear-gradient(180deg, rgba(4, 12, 25, .34), rgba(4, 12, 25, .52));
+  backdrop-filter: blur(2px);
+  z-index: 1;
+}
+
+.customer-password-preview-shell {
+  background: #0b1c34;
+  display: grid;
+  grid-template-columns: 238px minmax(0, 1fr);
+  height: 100%;
+  min-height: 100vh;
+}
+
+.customer-password-preview-sidebar {
+  background: linear-gradient(180deg, #0b1b32, #081426);
+  border-right: 1px solid rgba(104, 155, 207, .28);
+  display: flex;
+  flex-direction: column;
+  padding: 28px 18px 22px;
+}
+
+.customer-password-preview-brand,
+.customer-password-preview-side-user,
+.preview-profile-row {
+  align-items: center;
+  display: flex;
+  gap: 11px;
+}
+
+.customer-password-preview-brand > span {
+  align-items: center;
+  background: linear-gradient(145deg, #f3a51e, #d88600);
+  border-radius: 11px;
+  color: #101c2c;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 950;
+  height: 36px;
+  justify-content: center;
+  width: 36px;
+}
+
+.customer-password-preview-brand strong,
+.customer-password-preview-side-user strong {
+  color: #edf5ff;
+  display: block;
+  font-size: 12px;
+}
+
+.customer-password-preview-brand small,
+.customer-password-preview-side-user small {
+  color: #7695b8;
+  display: block;
+  font-size: 10px;
+  margin-top: 3px;
+}
+
+.customer-password-preview-nav {
+  display: grid;
+  gap: 7px;
+  margin-top: 42px;
+}
+
+.customer-password-preview-nav span {
+  align-items: center;
+  border-radius: 9px;
+  color: #8ea8c6;
+  display: flex;
+  font-size: 11px;
+  gap: 10px;
+  padding: 11px 12px;
+}
+
+.customer-password-preview-nav span.active {
+  background: rgba(39, 83, 133, .52);
+  box-shadow: inset 2px 0 #f3a51e;
+  color: #f6f9fc;
+}
+
+.customer-password-preview-nav i {
+  background: currentColor;
+  border-radius: 3px;
+  height: 7px;
+  opacity: .7;
+  width: 7px;
+}
+
+.customer-password-preview-side-user {
+  border-top: 1px solid rgba(104, 155, 207, .2);
+  margin-top: auto;
+  padding: 18px 4px 0;
+}
+
+.customer-password-preview-side-user > span,
+.customer-password-preview-profile,
+.preview-large-avatar {
+  align-items: center;
+  background: linear-gradient(145deg, #173963, #0e2748);
+  border: 1px solid rgba(100, 155, 210, .48);
+  border-radius: 50%;
+  color: #f3a51e;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 900;
+  height: 34px;
+  justify-content: center;
+  width: 34px;
+}
+
+.customer-password-preview-main {
+  background:
+    radial-gradient(520px 280px at 85% -10%, rgba(40, 88, 144, .34), transparent 72%),
+    #0d223e;
+  padding: 34px clamp(34px, 5vw, 76px);
+}
+
+.customer-password-preview-topbar,
+.customer-password-preview-welcome,
+.preview-panel-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.customer-password-preview-topbar small,
+.customer-password-preview-welcome small,
+.customer-password-preview-stats small,
+.preview-detail-grid small {
+  color: #7192b5;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+
+.customer-password-preview-topbar h2 {
+  color: #f2f7fc;
+  font-size: 24px;
+  margin: 5px 0 0;
+}
+
+.customer-password-preview-profile { height: 38px; width: 38px; }
+
+.customer-password-preview-welcome {
+  margin-top: 58px;
+}
+
+.customer-password-preview-welcome h3 {
+  color: #f2f7fc;
+  font-size: clamp(22px, 2.5vw, 32px);
+  margin: 8px 0 5px;
+}
+
+.customer-password-preview-welcome p,
+.customer-password-preview-welcome > span,
+.preview-profile-row small,
+.preview-activity small {
+  color: #8ca8c6;
+  font-size: 11px;
+}
+
+.customer-password-preview-welcome p { margin: 0; }
+
+.customer-password-preview-welcome > span {
+  background: rgba(76, 201, 160, .1);
+  border: 1px solid rgba(76, 201, 160, .25);
+  border-radius: 999px;
+  color: #73d8b3;
+  padding: 7px 11px;
+}
+
+.customer-password-preview-stats {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 28px;
+}
+
+.customer-password-preview-stats > div,
+.customer-password-preview-panels article {
+  background: rgba(19, 50, 87, .82);
+  border: 1px solid rgba(92, 143, 197, .32);
+  border-radius: 15px;
+  box-shadow: 0 14px 34px rgba(2, 10, 22, .18);
+}
+
+.customer-password-preview-stats > div { padding: 17px; }
+
+.customer-password-preview-stats strong {
+  color: #f4f8fc;
+  display: block;
+  font-size: 22px;
+  margin: 10px 0 3px;
+}
+
+.customer-password-preview-stats strong.green { color: #69d7ad; font-size: 18px; margin-top: 14px; }
+.customer-password-preview-stats em { color: #7898ba; font-size: 10px; font-style: normal; }
+
+.customer-password-preview-panels {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1.1fr .9fr;
+  margin-top: 14px;
+}
+
+.customer-password-preview-panels article { min-height: 175px; padding: 18px; }
+.preview-panel-heading { border-bottom: 1px solid rgba(92, 143, 197, .22); padding-bottom: 13px; }
+.preview-panel-heading strong { color: #eef5fc; font-size: 13px; }
+.preview-panel-heading span { color: #f3a51e; font-size: 10px; }
+.preview-profile-row { padding: 18px 0; }
+.preview-large-avatar { height: 42px; width: 42px; }
+.preview-profile-row strong { color: #edf5ff; display: block; font-size: 12px; }
+.preview-profile-row small { display: block; margin-top: 4px; }
+.preview-detail-grid { border-top: 1px solid rgba(92, 143, 197, .18); display: flex; gap: 40px; padding-top: 14px; }
+.preview-detail-grid span { display: grid; gap: 4px; }
+.preview-detail-grid b { color: #d8e7f7; font-size: 11px; }
+.preview-activity { align-items: center; display: flex; gap: 10px; padding: 15px 0 2px; }
+.preview-activity + .preview-activity { border-top: 1px solid rgba(92, 143, 197, .18); margin-top: 10px; padding-top: 14px; }
+.preview-activity i { border-radius: 50%; height: 7px; width: 7px; }
+.preview-activity .green-dot { background: #4cc9a0; box-shadow: 0 0 0 4px rgba(76, 201, 160, .12); }
+.preview-activity .blue-dot { background: #5ca4f0; box-shadow: 0 0 0 4px rgba(92, 164, 240, .12); }
+.preview-activity div { flex: 1; }
+.preview-activity strong { color: #e8f1fb; display: block; font-size: 11px; }
+.preview-activity b { color: #77d8b4; font-size: 9px; font-weight: 800; }
+
+.customer-password-gate-shell .workspace {
+  align-content: center;
+  display: grid;
+  min-height: 100dvh;
+  padding: clamp(24px, 5vw, 64px);
+  position: relative;
+  z-index: 2;
+  background: transparent !important;
+}
+
+.customer-password-gate {
+  max-width: 960px;
+}
+
+.customer-password-gate .customer-password-card {
+  margin: 0 auto;
+  max-width: 860px;
+  width: 100%;
+}
+
+.customer-password-gate .customer-account-hero {
+  width: 100%;
+}
+
 .customer-shell .customer-account-card,
 .customer-shell .customer-password-card {
   border-radius: 20px;
@@ -17643,10 +17916,188 @@ textarea {
 }
 
 @media (max-width: 620px) {
+  .customer-password-backdrop { opacity: .42; }
+
+  .customer-password-preview-shell { grid-template-columns: 1fr; }
+  .customer-password-preview-sidebar { display: none; }
+  .customer-password-preview-main { padding: 26px 18px; }
+  .customer-password-preview-welcome { margin-top: 42px; }
+  .customer-password-preview-welcome > span,
+  .customer-password-preview-panels { display: none; }
+  .customer-password-preview-stats { gap: 8px; }
+  .customer-password-preview-stats > div { padding: 12px 10px; }
+  .customer-password-preview-stats strong { font-size: 17px; }
+
+  .customer-password-gate-shell .workspace {
+    padding: 20px 14px;
+  }
+
   .customer-shell .customer-account-card,
   .customer-shell .customer-password-card {
     border-radius: 17px;
     padding: 18px;
+  }
+}
+
+/* First-login gate: one refined card instead of two competing panels. */
+.customer-password-gate-shell .customer-password-gate {
+  background:
+    radial-gradient(420px 180px at 100% 0%, rgba(245, 166, 35, .1), transparent 68%),
+    linear-gradient(145deg, rgba(17, 47, 83, .98), rgba(8, 24, 46, .99));
+  border: 1px solid rgba(93, 151, 211, .68);
+  border-radius: 24px;
+  box-shadow: 0 28px 70px rgba(1, 8, 20, .52), inset 0 1px 0 rgba(255, 255, 255, .07);
+  gap: 0;
+  max-width: 680px;
+  overflow: hidden;
+  padding: 0 30px 28px;
+  position: relative;
+}
+
+.customer-password-gate-shell .customer-password-gate::before {
+  background: linear-gradient(90deg, #f5a623, rgba(245, 166, 35, 0));
+  content: "";
+  height: 3px;
+  left: 0;
+  position: absolute;
+  right: 42%;
+  top: 0;
+}
+
+.customer-password-gate-shell .customer-account-hero {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  gap: 15px;
+  min-height: auto;
+  padding: 28px 0 22px;
+}
+
+.customer-password-gate-shell .customer-account-hero::after {
+  display: none;
+}
+
+.customer-password-gate-shell .customer-account-hero-avatar {
+  border-radius: 16px;
+  flex-basis: 58px;
+  height: 58px;
+  width: 58px;
+}
+
+.customer-password-gate-shell .customer-account-hero-avatar .icon {
+  height: 27px;
+  width: 27px;
+}
+
+.customer-password-gate-shell .customer-account-hero-copy h2 {
+  font-size: clamp(26px, 3vw, 34px);
+  margin: 6px 0 5px;
+}
+
+.customer-password-gate-shell .customer-account-hero-copy p {
+  color: #a8c0dc;
+  font-size: 12px;
+}
+
+.customer-password-gate-shell .customer-account-secure-pill {
+  font-size: 11px;
+  margin-left: auto;
+  padding: 7px 10px;
+}
+
+.customer-password-gate-shell .customer-password-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  max-width: none;
+  padding: 0;
+}
+
+.customer-password-gate-shell .customer-password-card::before {
+  display: none;
+}
+
+.customer-password-gate-shell .compact-card-head {
+  border-color: rgba(93, 151, 211, .28);
+  padding-bottom: 15px;
+}
+
+.customer-password-gate-shell .customer-password-form {
+  gap: 15px;
+  margin-top: 18px;
+}
+
+.customer-password-gate-shell .customer-password-form .settings-form-grid {
+  gap: 14px 12px;
+}
+
+.customer-password-gate-shell .customer-password-input-wrap input {
+  background: rgba(4, 15, 31, .72) !important;
+  border-color: rgba(93, 151, 211, .5) !important;
+  border-radius: 10px !important;
+  min-height: 43px;
+}
+
+.customer-password-gate-shell .customer-password-input-wrap input:focus {
+  border-color: #f5a623 !important;
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, .12) !important;
+}
+
+.customer-password-gate-shell .customer-password-submit {
+  justify-content: center;
+  margin-top: 3px;
+  width: 100%;
+}
+
+.customer-password-gate-shell .customer-account-logout {
+  align-self: center;
+  background: rgba(7, 19, 36, .58);
+  border-color: rgba(93, 151, 211, .32);
+  font-size: 11px;
+  margin-top: 18px;
+  min-height: 34px;
+  padding: 0 13px;
+  width: auto;
+}
+
+@media (max-width: 620px) {
+  .customer-password-gate-shell .customer-password-gate {
+    border-radius: 20px;
+    padding: 0 18px 20px;
+  }
+
+  .customer-password-gate-shell .customer-account-hero {
+    gap: 11px;
+    padding: 24px 0 18px;
+  }
+
+  .customer-password-gate-shell .customer-account-hero-avatar {
+    flex-basis: 48px;
+    height: 48px;
+    width: 48px;
+  }
+
+  .customer-password-gate-shell .customer-account-hero-copy h2 {
+    font-size: 25px;
+  }
+
+  .customer-password-gate-shell .customer-account-hero-copy p {
+    display: none;
+  }
+
+  .customer-password-gate-shell .customer-account-secure-pill {
+    display: none;
+  }
+
+  .customer-password-gate-shell .customer-password-form .settings-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .customer-password-gate-shell .customer-password-confirm-field {
+    max-width: none;
   }
 }
 

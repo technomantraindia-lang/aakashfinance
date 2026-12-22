@@ -1706,6 +1706,19 @@ export default function App() {
   }
 
   if (session.kind === "customer") {
+    if (session.needsPasswordChange) {
+      return (
+        <CustomerPasswordGate
+          session={session}
+          onComplete={() => {
+            const next = { ...session, needsPasswordChange: false };
+            saveSession(next);
+            setSession(next);
+          }}
+          onLogout={() => { clearSession(); setSession(null); }}
+        />
+      );
+    }
     return (
       <CustomerPortal session={session} onLogout={() => { clearSession(); setSession(null); }} />
     );
@@ -1716,6 +1729,124 @@ export default function App() {
     saveSession(next);
     return next;
   })} />;
+}
+
+function CustomerPasswordGate({ session, onComplete, onLogout }) {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setError("");
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setError("Please fill all password fields.");
+      return;
+    }
+    if (newPassword.length < 4) {
+      setError("New password must be at least 4 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError("New password and confirmation do not match.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const response = await fetch(`${API_BASE}/api/change-password`, {
+        method: "POST",
+        headers: authHeaders(session.token, { "Content-Type": "application/json" }),
+        body: JSON.stringify({ id: session.id, currentPassword, newPassword })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Password could not be changed.");
+      onComplete();
+    } catch (changeError) {
+      setError(changeError.message || "Password could not be changed.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <main className="app-shell customer-shell customer-password-gate-shell">
+      <div className="customer-password-backdrop" aria-hidden="true">
+        <div className="customer-password-preview-shell">
+          <aside className="customer-password-preview-sidebar">
+            <div className="customer-password-preview-brand">
+              <span>KB</span>
+              <div><strong>Kuber Finance</strong><small>Customer portal</small></div>
+            </div>
+            <div className="customer-password-preview-nav">
+              <span className="active"><i />Overview</span>
+              <span><i />My Fleet</span>
+              <span><i />Payments</span>
+              <span><i />Alerts</span>
+              <span><i />Profile</span>
+            </div>
+            <div className="customer-password-preview-side-user">
+              <span>{String(session.name || session.fullName || "C").trim().charAt(0).toUpperCase()}</span>
+              <div><strong>{session.name || session.fullName || "Customer"}</strong><small>Customer account</small></div>
+            </div>
+          </aside>
+          <div className="customer-password-preview-main">
+            <div className="customer-password-preview-topbar">
+              <div><small>CUSTOMER PORTAL</small><h2>Dashboard</h2></div>
+              <span className="customer-password-preview-profile">{String(session.name || session.fullName || "C").trim().charAt(0).toUpperCase()}</span>
+            </div>
+            <div className="customer-password-preview-welcome">
+              <div><small>ACCOUNT OVERVIEW</small><h3>Welcome back, {String(session.name || session.fullName || "Customer").split(" ")[0]}</h3><p>Here is a quick look at your account activity.</p></div>
+              <span>Updated today</span>
+            </div>
+            <div className="customer-password-preview-stats">
+              <div><small>ACTIVE VEHICLES</small><strong>04</strong><em>Fleet overview</em></div>
+              <div><small>PAYMENTS</small><strong>₹ 24,500</strong><em>This month</em></div>
+              <div><small>ACCOUNT STATUS</small><strong className="green">Active</strong><em>All services running</em></div>
+            </div>
+            <div className="customer-password-preview-panels">
+              <article><div className="preview-panel-heading"><strong>My profile</strong><span>View details</span></div><div className="preview-profile-row"><span className="preview-large-avatar">{String(session.name || session.fullName || "C").trim().charAt(0).toUpperCase()}</span><div><strong>{session.name || session.fullName || "Customer"}</strong><small>{session.email || "customer@example.com"}</small></div></div><div className="preview-detail-grid"><span><small>CITY</small><b>{session.city || "Vadodara"}</b></span><span><small>PHONE</small><b>+91 98••••••••</b></span></div></article>
+              <article><div className="preview-panel-heading"><strong>Recent activity</strong><span>View all</span></div><div className="preview-activity"><i className="green-dot" /><div><strong>Payment received</strong><small>Subscription payment · Today</small></div><b>Completed</b></div><div className="preview-activity"><i className="blue-dot" /><div><strong>Fleet updated</strong><small>Vehicle details changed · Yesterday</small></div><b>Updated</b></div></article>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="customer-password-backdrop-shade" aria-hidden="true" />
+      <section className="workspace customer-password-gate-workspace">
+        <section className="stack customer-account-page customer-password-gate">
+          <div className="customer-account-hero">
+            <div className="customer-account-hero-avatar"><Icon name="lock" /></div>
+            <div className="customer-account-hero-copy">
+              <span>One-time security setup</span>
+              <h2>Change your password</h2>
+              <p>For your security, create a personal password before opening your customer portal.</p>
+            </div>
+            <div className="customer-account-secure-pill"><Icon name="lock" /><span>Required</span></div>
+          </div>
+          <article className="settings-card customer-password-card">
+            <div className="compact-card-head">
+              <span className="settings-card-icon"><Icon name="lock" /></span>
+              <div><h3>Set a new password</h3><p>Your admin-provided password will be replaced with your personal password.</p></div>
+            </div>
+            <form className="settings-form customer-password-form" onSubmit={submit}>
+              <div className="settings-form-grid">
+                <label><span>Current Password</span><span className="customer-password-input-wrap"><input type={showCurrentPassword ? "text" : "password"} value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} autoComplete="current-password" required /><button type="button" onClick={() => setShowCurrentPassword((value) => !value)} aria-label="Show or hide current password"><Icon name="eye" /></button></span></label>
+                <label><span>New Password</span><span className="customer-password-input-wrap"><input type={showNewPassword ? "text" : "password"} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} minLength={4} autoComplete="new-password" required /><button type="button" onClick={() => setShowNewPassword((value) => !value)} aria-label="Show or hide new password"><Icon name="eye" /></button></span></label>
+                <label className="customer-password-confirm-field"><span>Confirm New Password</span><span className="customer-password-input-wrap"><input type={showConfirmPassword ? "text" : "password"} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={4} autoComplete="new-password" required /><button type="button" onClick={() => setShowConfirmPassword((value) => !value)} aria-label="Show or hide password confirmation"><Icon name="eye" /></button></span></label>
+              </div>
+              {error && <p className="settings-form-error" role="alert">{error}</p>}
+              <button className="customer-password-submit" type="submit" disabled={saving}><Icon name="check" />{saving ? "Saving..." : "Save New Password"}<span>→</span></button>
+            </form>
+          </article>
+          <button className="logout-button customer-account-logout" type="button" onClick={onLogout}><Icon name="logout" /><span>Sign out</span></button>
+        </section>
+      </section>
+    </main>
+  );
 }
 
 function SubscriptionPaymentPage() {
