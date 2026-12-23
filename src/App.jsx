@@ -186,11 +186,21 @@ function subscriptionPlanPrice(plan, vehicleCount) {
   return subscriptionPlanBreakdown(plan, vehicleCount).total;
 }
 
+function subscriptionBillingCycleLabel(value) {
+  const normalized = String(value || "Monthly").trim().toLowerCase();
+  if (normalized === "monthly" || normalized === "month") return "Monthly";
+  if (normalized === "quarterly" || normalized === "quarter") return "Quarterly";
+  if (normalized === "yearly" || normalized === "year" || normalized === "annual" || normalized === "annually") return "Yearly";
+  if (normalized === "one-time" || normalized === "one time" || normalized === "onetime") return "One-time";
+  return String(value || "Monthly");
+}
+
 function subscriptionEndDateForCycle(startDate, billingCycle) {
   if (!startDate) return "";
   const start = new Date(`${startDate}T00:00:00`);
   if (Number.isNaN(start.getTime())) return "";
-  const cycleMonths = { Monthly: 1, Quarterly: 3, Yearly: 12 }[billingCycle] || 0;
+  const cycle = subscriptionBillingCycleLabel(billingCycle);
+  const cycleMonths = { Monthly: 1, Quarterly: 3, Yearly: 12 }[cycle] || 0;
   if (!cycleMonths) return startDate;
   const target = new Date(start.getFullYear(), start.getMonth() + cycleMonths, 1);
   const lastTargetDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
@@ -3632,7 +3642,7 @@ function SubscriptionPanel({ plans = [], subscribers = [], data = { clients: [],
           <div className="compact-card-head"><span className="settings-card-icon"><Icon name="money" /></span><div><h3>Available plans</h3><p>Current pricing tiers and billing cycle.</p></div></div>
           {plans.length === 0 ? <div className="subscription-dashboard-empty"><Icon name="money" /><strong>No plans yet</strong><span>Create your first plan from the Plans section.</span></div> : (
             <div className="subscription-dashboard-plan-preview">
-              {plans.slice(0, 3).map((plan) => <div key={plan.id}><strong>{plan.name}</strong><span>{plan.pricingTiers?.length ? "Tiered vehicle pricing" : `₹${Number(plan.price || 0).toLocaleString("en-IN")}`} · {plan.billingCycle}</span></div>)}
+              {plans.slice(0, 3).map((plan) => <div key={plan.id}><strong>{plan.name}</strong><span>{plan.pricingTiers?.length ? "Tiered vehicle pricing" : `₹${Number(plan.price || 0).toLocaleString("en-IN")}`} · {subscriptionBillingCycleLabel(plan.billingCycle)}</span></div>)}
             </div>
           )}
         </article>
@@ -4045,7 +4055,7 @@ function SubscriptionPlans({ plans, onCreate, onDelete }) {
             <article className="subscription-plan-card" key={plan.id}>
               <div className="subscription-plan-card-head"><div className="subscription-plan-card-mark"><span className="subscription-plan-icon"><Icon name="money" /></span><span className={`subscription-plan-badge${plan.name === "Premium plan" ? " recommended" : ""}`}>{plan.name === "Premium plan" ? "BEST VALUE" : "STANDARD"}</span></div><button type="button" onClick={() => { if (window.confirm(`Delete ${plan.name}?`)) onDelete(plan.id); }} aria-label={`Delete ${plan.name}`}><Icon name="trash" /></button></div>
               <h3>{plan.name}</h3>
-              <div className="subscription-plan-price"><small>Price per active vehicle</small><strong>{plan.pricingTiers?.length ? `From ₹${Number(plan.pricingTiers[0]?.rate || 0).toLocaleString("en-IN")}` : `₹${Number(plan.price || 0).toLocaleString("en-IN")}`}</strong><span> / {plan.billingCycle}</span></div>
+              <div className="subscription-plan-price"><small>Price per active vehicle</small><strong>{plan.pricingTiers?.length ? `From ₹${Number(plan.pricingTiers[0]?.rate || 0).toLocaleString("en-IN")}` : `₹${Number(plan.price || 0).toLocaleString("en-IN")}`}</strong><span> / {subscriptionBillingCycleLabel(plan.billingCycle)}</span></div>
               {plan.pricingTiers?.length ? <div className="subscription-plan-tiers">{plan.pricingTiers.map((tier) => <div key={`${tier.min}-${tier.max ?? "plus"}`}><span>{tier.label}</span><strong>₹{Number(tier.rate || 0).toLocaleString("en-IN")}/vehicle</strong></div>)}</div> : <div className="subscription-plan-rule">{Number(plan.includedVehicles ?? 1)} vehicles included · ₹{Number(plan.extraVehiclePrice || 0).toLocaleString("en-IN")} per extra</div>}
               {plan.description && <p>{plan.description}</p>}
               {plan.features?.length > 0 && <ul>{plan.features.map((feature) => <li key={feature}><Icon name="check" />{feature}</li>)}</ul>}
@@ -4154,7 +4164,7 @@ function SubscriptionSubscribers({ data, plans, subscribers, invoiceDownloadId, 
             <label><span>Start date <small>{testDateMode ? "Test mode: editable" : "Auto set"}</small></span><input name="startDate" value={draft.startDate} onChange={updateDraft} type="date" readOnly={!testDateMode} disabled={!testDateMode} required /></label>
             <label><span>Expiry date <small>{testDateMode ? "Test mode: editable" : "Auto from billing cycle"}</small></span><input name="endDate" value={draft.endDate} onChange={updateDraft} type="date" readOnly={!testDateMode} disabled={!testDateMode} required /></label>
           </div>
-          {selectedPlan && <div className="subscription-assignment-summary"><span><strong>{selectedCustomerVehicleCount}</strong> active vehicles</span><span><strong>{selectedCustomerVehicleCount ? `₹${selectedPlanPrice.toLocaleString("en-IN")}` : selectedPlanRate !== null ? `₹${selectedPlanRate.toLocaleString("en-IN")}/vehicle` : "₹0"}</strong> {selectedCustomerVehicleCount ? "current total" : "starting rate"}</span><span><strong>{selectedPlan.billingCycle}</strong> billing</span></div>}
+          {selectedPlan && <div className="subscription-assignment-summary"><span><strong>{selectedCustomerVehicleCount}</strong> active vehicles</span><span><strong>{selectedCustomerVehicleCount ? `₹${selectedPlanPrice.toLocaleString("en-IN")}` : selectedPlanRate !== null ? `₹${selectedPlanRate.toLocaleString("en-IN")}/vehicle` : "₹0"}</strong> {selectedCustomerVehicleCount ? "current total" : "starting rate"}</span><span><strong>{subscriptionBillingCycleLabel(selectedPlan.billingCycle)}</strong> billing</span></div>}
           <div className="subscription-plan-form-actions"><button className="subscription-primary-button" type="submit"><Icon name="check" />Save subscriber</button></div>
         </form>
       )}
@@ -4795,12 +4805,12 @@ function ClientProfile({ data, clientId, validationRows = [], backToClients, imp
                 <label>Plan
                   <select name="planId" value={planDraft.planId} onChange={updatePlanDraft} required>
                     <option value="">Select plan</option>
-                    {availablePlans.map((plan) => <option value={plan.id} key={plan.id}>{plan.name} · ₹{Number(plan.price || plan.pricingTiers?.[0]?.rate || 0).toLocaleString("en-IN")} / {plan.billingCycle}</option>)}
+                    {availablePlans.map((plan) => <option value={plan.id} key={plan.id}>{plan.name} · ₹{Number(plan.price || plan.pricingTiers?.[0]?.rate || 0).toLocaleString("en-IN")} / {subscriptionBillingCycleLabel(plan.billingCycle)}</option>)}
                   </select>
                 </label>
                 <label>Start date<input name="startDate" type="date" value={planDraft.startDate} onChange={updatePlanDraft} required /></label>
                 <label>Expiry date<input name="endDate" type="date" value={planDraft.endDate} readOnly required /></label>
-                {selectedPlan && <div className="client-plan-save-summary"><span><strong>{selectedPlan.billingCycle}</strong> billing cycle</span><span>Expiry automatically calculated</span></div>}
+                {selectedPlan && <div className="client-plan-save-summary"><span><strong>{subscriptionBillingCycleLabel(selectedPlan.billingCycle)}</strong> billing cycle</span><span>Expiry automatically calculated</span></div>}
                 <div className="client-modal-actions">{assignedSubscription ? <button className="secondary-button" type="button" onClick={() => setPlanModalOpen(false)}>Cancel</button> : <button className="secondary-button client-plan-back-button" type="button" onClick={backToClients}><span aria-hidden="true">←</span>Back</button>}<button type="submit"><Icon name="send" />{assignedSubscription ? "Send Renewal Link" : "Save & Send Link"}</button></div>
               </form>
             )}
