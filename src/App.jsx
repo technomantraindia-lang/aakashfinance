@@ -2279,27 +2279,40 @@ function AdminApp({ session, onLogout, onSessionUpdate }) {
 
   const saveClientSubscription = async ({ clientId, planId, startDate, endDate }) => {
     const existing = subscriptionSubscribers.find((item) => String(item.customerId ?? item.customer_id) === String(clientId));
-    const subscriber = {
-      ...(existing ?? {}),
-      id: existing?.id || `subscription-${Date.now()}`,
-      customerId: clientId,
-      planId,
-      startDate,
-      endDate,
-      createdAt: existing?.createdAt || new Date().toISOString()
-    };
-    setSubscriptionSubscribers((current) => {
-      const next = current.some((item) => item.id === subscriber.id)
-        ? current.map((item) => item.id === subscriber.id ? subscriber : item)
-        : [subscriber, ...current];
-      localStorage.setItem(SUBSCRIPTION_SUBSCRIBERS_KEY, JSON.stringify(next));
-      return next;
-    });
+    const client = data.clients.find((item) => String(item.id) === String(clientId));
+    const phone = String(client?.phone || "").replace(/\D/g, "");
+    const normalizedPhone = phone.length === 10 ? `91${phone}` : phone;
+    if (!normalizedPhone) {
+      setToast("Customer ke profile me 10 digit WhatsApp number add karein.");
+      return false;
+    }
+    const whatsappWindow = window.open("about:blank", "_blank", "noopener,noreferrer");
     try {
-      await saveSubscriptionRequest(session.token, "/subscription-subscribers", "POST", subscriber);
-      setToast(existing ? "Customer subscription plan updated" : "Customer subscription plan added");
+      // Do not activate the subscription at assignment time. The webhook will
+      // create/update the active subscription only after Razorpay confirms payment.
+      const paymentLink = await saveSubscriptionRequest(session.token, "/subscriptions/payment-link", "POST", {
+        customerId: clientId,
+        planId
+      });
+      const shortUrl = String(paymentLink.shortUrl || "").trim();
+      if (!shortUrl) throw new Error("Razorpay payment link could not be created.");
+      const selectedPlan = subscriptionPlans.find((plan) => plan.id === planId);
+      const message = [
+        `Hello ${client?.name || "Customer"},`,
+        existing ? "Your subscription renewal is ready." : "Your subscription plan is ready.",
+        `Plan: ${selectedPlan?.name || "Subscription plan"}`,
+        `Expiry after payment: ${formatSubscriptionDate(endDate)}`,
+        "Please complete your payment using this secure Razorpay link:",
+        shortUrl
+      ].join("\n");
+      const whatsappUrl = `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(message)}`;
+      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.location.href = whatsappUrl;
+      else window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      setToast("Payment link ready. WhatsApp chat open ho gayi—Send press karein.");
     } catch (error) {
-      setToast(`Plan locally saved; database sync failed: ${error.message || "please retry"}`);
+      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
+      setToast(`Payment link nahi bani: ${error.message || "please retry"}`);
+      return false;
     }
     return true;
   };
@@ -4787,7 +4800,7 @@ function ClientProfile({ data, clientId, validationRows = [], backToClients, imp
                 <label>Start date<input name="startDate" type="date" value={planDraft.startDate} onChange={updatePlanDraft} required /></label>
                 <label>Expiry date<input name="endDate" type="date" value={planDraft.endDate} readOnly required /></label>
                 {selectedPlan && <div className="client-plan-save-summary"><span><strong>{selectedPlan.billingCycle}</strong> billing cycle</span><span>Expiry automatically calculated</span></div>}
-                <div className="client-modal-actions">{assignedSubscription ? <button className="secondary-button" type="button" onClick={() => setPlanModalOpen(false)}>Cancel</button> : <button className="secondary-button client-plan-back-button" type="button" onClick={backToClients}><span aria-hidden="true">←</span>Back</button>}<button type="submit"><Icon name="check" />{assignedSubscription ? "Update plan" : "Save plan"}</button></div>
+                <div className="client-modal-actions">{assignedSubscription ? <button className="secondary-button" type="button" onClick={() => setPlanModalOpen(false)}>Cancel</button> : <button className="secondary-button client-plan-back-button" type="button" onClick={backToClients}><span aria-hidden="true">←</span>Back</button>}<button type="submit"><Icon name="send" />{assignedSubscription ? "Send Renewal Link" : "Save & Send Link"}</button></div>
               </form>
             )}
           </section>
