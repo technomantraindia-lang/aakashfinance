@@ -7804,6 +7804,10 @@ textarea {
   transform: none;
 }
 
+.client-profile-plan-button.is-active {
+  grid-template-columns: 36px minmax(0, 1fr) auto max-content;
+}
+
 .client-profile-plan-lock {
   color: #70D7B2;
   font-size: 9px;
@@ -7969,6 +7973,27 @@ textarea {
 
   .profile-identity p {
     white-space: normal;
+  }
+
+  .client-profile-plan-button.is-active {
+    align-items: start;
+    grid-template-columns: 36px minmax(0, 1fr) max-content;
+    grid-template-rows: auto auto;
+    row-gap: 4px;
+  }
+
+  .client-profile-plan-button.is-active > em {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .client-profile-plan-button.is-active .client-profile-plan-lock {
+    align-self: center;
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+    margin-left: 8px;
   }
 
   .subscription-client-plan-form {

@@ -4639,7 +4639,7 @@ function ClientProfile({ data, clientId, validationRows = [], backToClients, imp
                 Active client
               </span>
             </div>
-            <button className="client-profile-plan client-profile-plan-button" type="button" onClick={() => setPlanModalOpen(true)} disabled={assignedPlanActive} title={assignedPlanActive ? `Plan active until ${formatSubscriptionDate(assignedSubscription.endDate)}` : "Assign or change subscription plan"}>
+            <button className={`client-profile-plan client-profile-plan-button${assignedPlanActive ? " is-active" : ""}`} type="button" onClick={() => setPlanModalOpen(true)} disabled={assignedPlanActive} title={assignedPlanActive ? `Plan active until ${formatSubscriptionDate(assignedSubscription.endDate)}` : "Assign or change subscription plan"}>
               <span className="client-profile-plan-icon"><Icon name="money" /></span>
               <span className="client-profile-plan-copy">
                 <small>Subscription plan</small>
