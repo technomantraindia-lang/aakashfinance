@@ -2286,7 +2286,6 @@ function AdminApp({ session, onLogout, onSessionUpdate }) {
       setToast("Customer ke profile me 10 digit WhatsApp number add karein.");
       return false;
     }
-    const whatsappWindow = window.open("about:blank", "_blank", "noopener,noreferrer");
     try {
       // Do not activate the subscription at assignment time. The webhook will
       // create/update the active subscription only after Razorpay confirms payment.
@@ -2306,11 +2305,13 @@ function AdminApp({ session, onLogout, onSessionUpdate }) {
         shortUrl
       ].join("\n");
       const whatsappUrl = `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(message)}`;
-      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.location.href = whatsappUrl;
-      else window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      const whatsappWindow = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      // Browsers may block a new tab after the async API request. Navigating
+      // the current tab keeps the payment-link flow usable instead of leaving
+      // the admin on a blank about:blank page.
+      if (!whatsappWindow) window.location.assign(whatsappUrl);
       setToast("Payment link ready. WhatsApp chat open ho gayi—Send press karein.");
     } catch (error) {
-      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
       setToast(`Payment link nahi bani: ${error.message || "please retry"}`);
       return false;
     }
