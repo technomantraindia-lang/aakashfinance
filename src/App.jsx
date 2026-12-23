@@ -4203,7 +4203,7 @@ function SubscriptionSubscribers({ data, plans, subscribers, invoiceDownloadId, 
               <div className="subscription-subscriber-stat"><small>Vehicles</small><strong>{row.vehicleCount}</strong><span>active count</span></div>
               <div className="subscription-subscriber-stat"><small>Current price</small><strong>₹{row.currentPrice.toLocaleString("en-IN")}</strong><span>auto calculated</span></div>
               <div className="subscription-subscriber-stat"><small>Expiry</small><strong>{formatSubscriptionDate(row.endDate)}</strong><span className={`subscription-expiry-status ${row.status === "Expired" ? "expired" : row.status === "Expiring soon" ? "soon" : "active"}`}><i />{row.days === null ? "No date" : row.days < 0 ? `${Math.abs(row.days)} days overdue` : row.days === 0 ? "Expires today" : `${row.days} days left`}</span></div>
-      <div className="subscription-subscriber-actions"><button className="subscription-download-button" type="button" disabled={invoiceDownloadId === row.id} onClick={() => onDownloadInvoice(row)}><Icon name="download" />{invoiceDownloadId === row.id ? "Preparing PDF..." : "Download PDF"}</button><button className="subscription-reminder-button" type="button" disabled={!row.customer?.phone || !row.customerId || !row.planId || Boolean(paymentLinkSendingId)} onClick={() => onSendPaymentLink(row)} title={!row.customer?.phone ? "Customer phone number required" : "Send the customer-specific Razorpay payment link via WhatsApp"}><Icon name="send" />{paymentLinkSendingId === row.id ? "Creating link..." : "Send Payment Link"}</button><button className="subscription-subscriber-delete" type="button" onClick={() => { if (window.confirm(`Remove ${row.customer?.name || "this subscriber"}?`)) onDelete(row.id); }} aria-label={`Remove ${row.customer?.name || "subscriber"}`}><Icon name="trash" /></button></div>
+      <div className="subscription-subscriber-actions"><button className="subscription-download-button" type="button" disabled={invoiceDownloadId === row.id} onClick={() => onDownloadInvoice(row)}><Icon name="download" />{invoiceDownloadId === row.id ? "Preparing PDF..." : "Download PDF"}</button><button className="subscription-reminder-button" type="button" disabled={row.status !== "Expired" || !row.customer?.phone || !row.customerId || !row.planId || Boolean(paymentLinkSendingId)} onClick={() => onSendPaymentLink(row)} title={row.status !== "Expired" ? "Payment link available after the current plan expires" : !row.customer?.phone ? "Customer phone number required" : "Send the customer-specific Razorpay payment link via WhatsApp"}><Icon name="send" />{paymentLinkSendingId === row.id ? "Creating link..." : "Send Payment Link"}</button><button className="subscription-subscriber-delete" type="button" onClick={() => { if (window.confirm(`Remove ${row.customer?.name || "this subscriber"}?`)) onDelete(row.id); }} aria-label={`Remove ${row.customer?.name || "subscriber"}`}><Icon name="trash" /></button></div>
                 </article>
                 {group.rows.length > SUBSCRIBERS_PER_PAGE && groupIndex === Math.min(firstVisibleIndex + SUBSCRIBERS_PER_PAGE, group.rows.length) - 1 && (
                   <div className={`subscription-subscriber-pagination subscription-subscriber-pagination-${group.key}`}>
@@ -4533,6 +4533,11 @@ function ClientProfile({ data, clientId, validationRows = [], backToClients, imp
   const assignedPlan = assignedSubscription
     ? availablePlans.find((plan) => plan.id === assignedSubscription.planId)
     : null;
+  const assignedPlanActive = Boolean(
+    assignedSubscription?.endDate
+    && subscriptionDaysRemaining(assignedSubscription.endDate) !== null
+    && subscriptionDaysRemaining(assignedSubscription.endDate) >= 0
+  );
   const [planDraft, setPlanDraft] = useState({ planId: "", startDate: today, endDate: "" });
 
   useEffect(() => {
@@ -4634,14 +4639,14 @@ function ClientProfile({ data, clientId, validationRows = [], backToClients, imp
                 Active client
               </span>
             </div>
-            <button className="client-profile-plan client-profile-plan-button" type="button" onClick={() => setPlanModalOpen(true)}>
+            <button className="client-profile-plan client-profile-plan-button" type="button" onClick={() => setPlanModalOpen(true)} disabled={assignedPlanActive} title={assignedPlanActive ? `Plan active until ${formatSubscriptionDate(assignedSubscription.endDate)}` : "Assign or change subscription plan"}>
               <span className="client-profile-plan-icon"><Icon name="money" /></span>
               <span className="client-profile-plan-copy">
                 <small>Subscription plan</small>
                 <strong>{assignedPlan?.name || "Add a plan for this customer"}</strong>
               </span>
-              <em>{assignedPlan ? assignedPlan.billingCycle : "Select plan"}</em>
-              <Icon name="chevron-right" />
+              <em>{assignedPlan ? subscriptionBillingCycleLabel(assignedPlan.billingCycle) : "Select plan"}</em>
+              {assignedPlanActive ? <small className="client-profile-plan-lock">Active until {formatSubscriptionDate(assignedSubscription.endDate)}</small> : <Icon name="chevron-right" />}
             </button>
         </div>
         </div>

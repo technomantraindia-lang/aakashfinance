@@ -7793,6 +7793,25 @@ textarea {
   transform: translateY(-1px);
 }
 
+.client-profile-plan-button:disabled {
+  cursor: not-allowed;
+  opacity: .82;
+}
+
+.client-profile-plan-button:disabled:hover {
+  border-color: rgba(92, 165, 238, .34);
+  box-shadow: none;
+  transform: none;
+}
+
+.client-profile-plan-lock {
+  color: #70D7B2;
+  font-size: 9px;
+  font-weight: 800;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
 .client-profile-plan-button > em {
   color: #F5C15A;
   font-size: 10px;
